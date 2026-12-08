@@ -1,15 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import L from "leaflet";
-import {
-  MapContainer,
-  Marker,
-  Polyline,
-  Popup,
-  TileLayer,
-  useMap,
-} from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { RouteLeg, TransportMode, TripStop } from "@/types";
 import { formatDistance, formatDuration } from "@/lib/maps/map-utils";
@@ -52,23 +44,12 @@ function createNumberedIcon(number: number, isSelected: boolean) {
   });
 }
 
-function FitBoundsController({ stops }: { stops: TripStop[] }) {
-  const map = useMap();
-
-  useEffect(() => {
-    if (stops.length === 0) return;
-    if (stops.length === 1) {
-      map.setView([stops[0].latitude, stops[0].longitude], 11);
-      return;
-    }
-
-    const bounds = L.latLngBounds(
-      stops.map((s) => [s.latitude, s.longitude] as [number, number])
-    );
-    map.fitBounds(bounds, { padding: [44, 44], maxZoom: 13 });
-  }, [map, stops]);
-
-  return null;
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 export default function TripMapClient({
@@ -77,105 +58,146 @@ export default function TripMapClient({
   selectedStopId,
   onSelectStop,
 }: TripMapClientProps) {
-  const stopMap = new Map(stops.map((s) => [s.id, s]));
-  const defaultCenter: [number, number] =
-    stops.length > 0
-      ? [stops[0].latitude, stops[0].longitude]
-      : [23.5937, 78.9629]; // India center fallback when no stops yet
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const onSelectRef = useRef(onSelectStop);
+
+  useEffect(() => {
+    onSelectRef.current = onSelectStop;
+  }, [onSelectStop]);
+
+  // Initialize Leaflet map once and cleanly destroy on unmount (React 19 StrictMode safe)
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const map = L.map(container, {
+      center: [23.5937, 78.9629],
+      zoom: 5,
+      scrollWheelZoom: true,
+    });
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+
+    const layerGroup = L.layerGroup().addTo(map);
+    mapRef.current = map;
+    layerGroupRef.current = layerGroup;
+
+    return () => {
+      layerGroup.clearLayers();
+      map.remove();
+      mapRef.current = null;
+      layerGroupRef.current = null;
+    };
+  }, []);
+
+  // Update markers, polylines, and map bounds whenever stops/legs/selection change
+  useEffect(() => {
+    const map = mapRef.current;
+    const layerGroup = layerGroupRef.current;
+    if (!map || !layerGroup) return;
+
+    layerGroup.clearLayers();
+    const stopMap = new Map(stops.map((s) => [s.id, s]));
+
+    for (const leg of legs) {
+      const from = stopMap.get(leg.fromStopId);
+      const to = stopMap.get(leg.toStopId);
+      if (!from || !to) continue;
+
+      const style = MODE_COLORS[leg.transportMode] ?? MODE_COLORS.car;
+      const positions: [number, number][] =
+        leg.geometry?.coordinates && leg.geometry.coordinates.length >= 2
+          ? leg.geometry.coordinates.map(([lon, lat]) => [lat, lon])
+          : [
+              [from.latitude, from.longitude],
+              [to.latitude, to.longitude],
+            ];
+
+      const isManualOrPending = leg.routeStatus !== "calculated";
+      const polyline = L.polyline(positions, {
+        color: style.color,
+        weight: isManualOrPending ? 3 : 4,
+        opacity: isManualOrPending ? 0.65 : 0.9,
+        dashArray: isManualOrPending
+          ? style.dashArray ?? "6 6"
+          : style.dashArray,
+      });
+
+      const detailsHtml =
+        leg.routeStatus === "calculated"
+          ? `<p style="margin:2px 0 0;color:#0f766e;">${escapeHtml(
+              formatDistance(leg.distanceMeters)
+            )} &middot; ${escapeHtml(formatDuration(leg.durationSeconds))} (est.)</p>`
+          : `<p style="margin:2px 0 0;color:#b45309;">Manual / straight-line reference</p>`;
+
+      polyline.bindPopup(
+        `<div style="font-size:12px;">
+          <p style="margin:0;font-weight:600;color:#0f172a;">${escapeHtml(
+            from.name
+          )} &rarr; ${escapeHtml(to.name)}</p>
+          <p style="margin:2px 0 0;color:#475569;text-transform:capitalize;">Mode: ${escapeHtml(
+            leg.transportMode
+          )}</p>
+          ${detailsHtml}
+        </div>`
+      );
+
+      polyline.addTo(layerGroup);
+    }
+
+    stops.forEach((stop, index) => {
+      const marker = L.marker([stop.latitude, stop.longitude], {
+        icon: createNumberedIcon(index + 1, stop.id === selectedStopId),
+      });
+
+      marker.on("click", () => {
+        onSelectRef.current(stop.id);
+      });
+
+      const addressHtml = stop.address
+        ? `<p style="margin:2px 0 0;max-width:200px;color:#475569;">${escapeHtml(
+            stop.address
+          )}</p>`
+        : "";
+      const notesHtml = stop.notes
+        ? `<p style="margin:4px 0 0;font-style:italic;color:#64748b;">${escapeHtml(
+            stop.notes
+          )}</p>`
+        : "";
+
+      marker.bindPopup(
+        `<div style="font-size:12px;">
+          <p style="margin:0;font-weight:600;color:#0f172a;">#${
+            index + 1
+          } ${escapeHtml(stop.name)}</p>
+          ${addressHtml}
+          ${notesHtml}
+        </div>`
+      );
+
+      marker.addTo(layerGroup);
+    });
+
+    if (stops.length === 1) {
+      map.setView([stops[0].latitude, stops[0].longitude], 11);
+    } else if (stops.length > 1) {
+      const bounds = L.latLngBounds(
+        stops.map((s) => [s.latitude, s.longitude] as [number, number])
+      );
+      map.fitBounds(bounds, { padding: [44, 44], maxZoom: 13 });
+    }
+  }, [stops, legs, selectedStopId]);
 
   return (
-    <MapContainer
-      center={defaultCenter}
-      zoom={5}
-      className="h-full w-full rounded-xl z-0"
-      scrollWheelZoom
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-
-      <FitBoundsController stops={stops} />
-
-      {legs.map((leg) => {
-        const from = stopMap.get(leg.fromStopId);
-        const to = stopMap.get(leg.toStopId);
-        if (!from || !to) return null;
-
-        const style = MODE_COLORS[leg.transportMode] ?? MODE_COLORS.car;
-        const positions: [number, number][] =
-          leg.geometry?.coordinates && leg.geometry.coordinates.length >= 2
-            ? leg.geometry.coordinates.map(([lon, lat]) => [lat, lon])
-            : [
-                [from.latitude, from.longitude],
-                [to.latitude, to.longitude],
-              ];
-
-        const isManualOrPending = leg.routeStatus !== "calculated";
-
-        return (
-          <Polyline
-            key={leg.id}
-            positions={positions}
-            pathOptions={{
-              color: style.color,
-              weight: isManualOrPending ? 3 : 4,
-              opacity: isManualOrPending ? 0.65 : 0.9,
-              dashArray: isManualOrPending
-                ? style.dashArray ?? "6 6"
-                : style.dashArray,
-            }}
-          >
-            <Popup>
-              <div className="text-xs">
-                <p className="font-semibold text-slate-900">
-                  {from.name} &rarr; {to.name}
-                </p>
-                <p className="mt-0.5 capitalize text-slate-600">
-                  Mode: {leg.transportMode}
-                </p>
-                {leg.routeStatus === "calculated" ? (
-                  <p className="mt-0.5 text-teal-700">
-                    {formatDistance(leg.distanceMeters)} &middot;{" "}
-                    {formatDuration(leg.durationSeconds)} (est.)
-                  </p>
-                ) : (
-                  <p className="mt-0.5 text-amber-700">
-                    Manual / straight-line reference
-                  </p>
-                )}
-              </div>
-            </Popup>
-          </Polyline>
-        );
-      })}
-
-      {stops.map((stop, index) => (
-        <Marker
-          key={stop.id}
-          position={[stop.latitude, stop.longitude]}
-          icon={createNumberedIcon(index + 1, stop.id === selectedStopId)}
-          eventHandlers={{
-            click: () => onSelectStop(stop.id),
-          }}
-        >
-          <Popup>
-            <div className="text-xs">
-              <p className="font-semibold text-slate-900">
-                #{index + 1} {stop.name}
-              </p>
-              {stop.address && (
-                <p className="mt-0.5 max-w-[200px] text-slate-600">
-                  {stop.address}
-                </p>
-              )}
-              {stop.notes && (
-                <p className="mt-1 italic text-slate-500">{stop.notes}</p>
-              )}
-            </div>
-          </Popup>
-        </Marker>
-      ))}
-    </MapContainer>
+    <div
+      ref={containerRef}
+      className="z-0 h-full w-full rounded-xl"
+      aria-label="Interactive trip route map"
+    />
   );
 }

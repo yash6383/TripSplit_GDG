@@ -42,11 +42,11 @@ TripSplit solves the end-to-end group journey in one cohesive application:
 
 ## 4. Main Features
 
-- **Authentication & Role Management:** Supabase email/password signup/login, PKCE auth callback (`/auth/callback`), Next.js 16 session refresh (`src/proxy.ts`), trip admin promotion/demotion, and member lifecycle tracking (`joined_at`, `left_at`).
+- **Authentication & Role Management:** Supabase email/password signup/login, safe open-redirect-guarded `?next=` invite onboarding (`/join/[code]` → `/login` → `/auth/callback`), Next.js 16 session refresh (`src/proxy.ts`), trip admin promotion/demotion with sole-admin lockout protection, and member lifecycle tracking (`joined_at`, `left_at`).
 - **Interactive Route Workspace (`/trips/[tripId]/itinerary`):**
   - Add, insert between existing stops, edit metadata/notes/timing, reorder, or delete stops.
   - Automated OSRM road routing & polyline geometry for `Car`, `Bike`, and `Walk`; manual planning mode with dashed direct great-circle connectors for `Bus`, `Train`, and `Flight`.
-  - Pure Leaflet + OpenStreetMap client map (`TripMapClient.tsx`).
+  - Pure Leaflet + OpenStreetMap client map (`TripMapClient.tsx`) and offline-safe **Places & Local Food** discovery tips per stop (`stop-suggestions.ts`).
 - **Expense Ledger & Eligibility (`/trips/[tripId]/expenses`):**
   - Equal & Exact splitting with deterministic remainder distribution.
   - Late-joiner exclusion & early-leaver exclusion via `[joinedAt, leftAt)` interval evaluation (`participant-eligibility.ts`).
@@ -169,13 +169,13 @@ See [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) for a complete walkthro
 | **Run TypeScript check** | `npx tsc --noEmit` |
 
 ### Latest Verified Test Coverage (`npm test`)
-- **8 test files passed (8/8), 54 tests passed (54/54)**:
+- **8 test files passed (8/8), 58 tests passed (58/58)**:
   - `src/lib/maps/routing.test.ts` (4 tests)
   - `src/lib/itinerary/itinerary.test.ts` (5 tests)
   - `src/lib/expenses/expense-engine.test.ts` (14 tests)
   - `src/lib/balances/balance-calculator.test.ts` (13 tests)
   - `src/lib/settlement/settlement-engine.test.ts` (9 tests)
-  - `tests/unit/edge-cases.test.ts` (7 tests)
+  - `tests/unit/edge-cases.test.ts` (11 tests covering Section 5 edge cases, open-redirect safety, sole-admin guard, stop discovery & override authorization)
   - `tests/unit/financial-invariants.test.ts` (1 randomized invariant test)
   - `tests/e2e/rajasthan-journey.test.ts` (1 full multi-phase E2E journey test)
 
@@ -210,11 +210,10 @@ Real screenshots captured from the running Next.js production build are stored i
 
 ---
 
-## 13. Team Information
+## 13. Developer Information
 
-- **Repository Owner:** `yash6383` ([github.com/yash6383/TripSplit_GDG](https://github.com/yash6383/TripSplit_GDG))
-- **Team / Contributors:** `[Add Team Name and Member Names/Roles prior to Devfolio/Hack2Skill submission]`
-- **Event:** GDG IIT Patna × Hack2Skill Hackathon
+- **Author:** `yash6383` ([github.com/yash6383/TripSplit_GDG](https://github.com/yash6383/TripSplit_GDG)) — *Solo Participant Entry*
+- **Event:** GDG IIT Patna × Hack2Skill Hackathon (`PromptWars`)
 
 ---
 
@@ -223,12 +222,12 @@ Real screenshots captured from the running Next.js production build are stored i
 ### Current Limitations
 - Public **Nominatim** and **OSRM** endpoints are rate-limited third-party services; commercial high-volume traffic would require dedicated Mapbox/OSRM hosting.
 - `Bus`, `Train`, and `Flight` legs operate in intentional **manual planning mode** without live transit/airline schedule lookups.
-- Settlement transfers record member-to-member acknowledgements (`pending` → `paid_marked` → `confirmed`) rather than executing real UPI or bank transfers.
+- Settlement transfers record member-to-member acknowledgements (`pending` → `PAID` → `CONFIRMED`) rather than executing real UPI or bank transfers.
 - All expenses within a single trip share one currency (`trips.currency`) without automatic multi-currency FX conversion.
-- Stop attractions/local food suggestions from the optional hackathon prompt extra are not yet automated beyond stop `notes`.
+- Per-stop places/food suggestions currently use a curated deterministic dictionary + fallback rules (`stop-suggestions.ts`) rather than live external tourism/LLM APIs.
 
 ### Future Scope
-- AI/POI-powered stop suggestions (places to visit, local cuisine, weather forecasts).
-- Receipt OCR upload with automatic line-item parsing and currency FX support.
+- Live POI/LLM travel recommendations and weather forecasts alongside the current deterministic stop guides.
+- Receipt OCR upload with automatic line-item parsing and multi-currency FX support.
 - UPI deep-link generation (`upi://pay?...`) directly from settlement cards.
 - Live transit/flight timetable integration for non-road route legs.

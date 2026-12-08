@@ -8,6 +8,7 @@ import { updateTripMemberLifecycle } from "@/lib/expenses/expense-service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { isSoleActiveAdmin } from "@/lib/security/redirect";
 
 interface MemberLifecyclePanelProps {
   tripId: string;
@@ -95,7 +96,9 @@ export function MemberLifecyclePanel({
         </CardTitle>
       </CardHeader>
       <CardContent className="divide-y divide-slate-100 p-0">
-        {members.map((member) => (
+        {members.map((member) => {
+          const soleAdmin = isSoleActiveAdmin(member, members);
+          return (
           <div
             key={member.id}
             className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
@@ -133,9 +136,13 @@ export function MemberLifecyclePanel({
                 <Button
                   size="xs"
                   variant="ghost"
-                  disabled={busyId === member.id}
+                  disabled={busyId === member.id || soleAdmin}
                   onClick={() => void handleToggleRole(member)}
-                  title="Toggle Admin/Member role"
+                  title={
+                    soleAdmin
+                      ? "Promote another active admin before demoting"
+                      : "Toggle Admin/Member role"
+                  }
                 >
                   <Shield className="mr-1 h-3 w-3" />
                   {member.role === "admin" ? "Demote" : "Make Admin"}
@@ -144,8 +151,13 @@ export function MemberLifecyclePanel({
                   <Button
                     size="xs"
                     variant="outline"
-                    disabled={busyId === member.id}
+                    disabled={busyId === member.id || soleAdmin}
                     onClick={() => void handleMarkLeft(member)}
+                    title={
+                      soleAdmin
+                        ? "Promote another active admin before leaving"
+                        : "Mark member as left from now"
+                    }
                     className="text-amber-700 hover:bg-amber-50"
                   >
                     <UserMinus className="mr-1 h-3 w-3" />
@@ -166,7 +178,8 @@ export function MemberLifecyclePanel({
               </div>
             )}
           </div>
-        ))}
+          );
+        })}
       </CardContent>
     </Card>
   );

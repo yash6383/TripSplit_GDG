@@ -72,7 +72,7 @@ function JoinTripContent() {
           </Button>
           <div className="flex justify-center gap-2 pt-1">
             <Link
-              href="/login"
+              href={`/login?next=${encodeURIComponent(`/join/${code}`)}`}
               className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
               Sign in first

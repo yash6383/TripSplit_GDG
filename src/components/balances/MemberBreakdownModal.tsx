@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Calendar, X } from "lucide-react";
 import type { ExpenseWithSplits, SupportedCurrency, TripMember } from "@/types";
 import { formatCurrency } from "@/lib/constants/trip";
@@ -35,6 +36,16 @@ export function MemberBreakdownModal({
     expenses,
     asOfDate
   );
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   return (
     <div

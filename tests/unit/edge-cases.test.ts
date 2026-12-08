@@ -12,6 +12,12 @@ import {
 import { calculateTripBalances } from "@/lib/balances/balance-calculator";
 import { generateSettlementPlan } from "@/lib/settlement/settlement-engine";
 import { validateSettlementPlan } from "@/lib/settlement/settlement-validation";
+import { getStopSuggestions } from "@/lib/itinerary/stop-suggestions";
+import {
+  countActiveAdmins,
+  getSafeRedirectPath,
+  isSoleActiveAdmin,
+} from "@/lib/security/redirect";
 import type { ExpenseWithSplits, RouteLeg, TripMember, TripStop } from "@/types";
 
 const m1: TripMember = {
@@ -205,5 +211,53 @@ describe("Section 5 Hackathon Edge Cases (TEST 1 – TEST 10)", () => {
     expect(() => calculateEqualSplits(10000, ["m1", "m1"])).toThrow(
       "Duplicate participants"
     );
+  });
+
+  it("EDGE-11: Auth redirect helper blocks open-redirect payloads and preserves safe join routes", () => {
+    expect(getSafeRedirectPath("/join/RAJ-2026")).toBe("/join/RAJ-2026");
+    expect(getSafeRedirectPath("//evil.com")).toBe("/dashboard");
+    expect(getSafeRedirectPath("https://evil.com/phish")).toBe("/dashboard");
+    expect(getSafeRedirectPath("/\\evil.com")).toBe("/dashboard");
+    expect(getSafeRedirectPath(undefined)).toBe("/dashboard");
+  });
+
+  it("EDGE-12: Sole active admin guard protects against zero-admin lockout", () => {
+    expect(countActiveAdmins([m1, m2])).toBe(1);
+    expect(isSoleActiveAdmin(m1, [m1, m2])).toBe(true);
+    expect(isSoleActiveAdmin(m2, [m1, m2])).toBe(false);
+    const secondAdmin: TripMember = { ...m2, role: "admin" };
+    expect(countActiveAdmins([m1, secondAdmin])).toBe(2);
+    expect(isSoleActiveAdmin(m1, [m1, secondAdmin])).toBe(false);
+  });
+
+  it("EDGE-13: Stop insights return curated places and local food plus safe fallback", () => {
+    const jaipur = getStopSuggestions("Jaipur", "Jaipur, Rajasthan");
+    expect(jaipur.placesToVisit.length).toBeGreaterThanOrEqual(2);
+    expect(jaipur.localFood).toContain("Dal Baati Churma");
+
+    const custom = getStopSuggestions("Spiti Valley", "Himachal Pradesh");
+    expect(custom.placesToVisit.length).toBeGreaterThanOrEqual(2);
+    expect(custom.travelTip.length).toBeGreaterThan(0);
+  });
+
+  it("EDGE-14: Non-admin cannot override late joiner on historical regular expense, fixed allowed", () => {
+    const members = [m1, m2, m3Late];
+    const nonAdminRegular = checkOverrideAuthorization({
+      members,
+      participantIds: ["m1", "m2", "m3"],
+      expenseDateIso: "2026-12-01T12:00:00Z",
+      expenseType: "regular",
+      isAdmin: false,
+    });
+    expect(nonAdminRegular.allowed).toBe(false);
+
+    const fixedBooking = checkOverrideAuthorization({
+      members,
+      participantIds: ["m1", "m2", "m3"],
+      expenseDateIso: "2026-12-01T12:00:00Z",
+      expenseType: "fixed",
+      isAdmin: false,
+    });
+    expect(fixedBooking.allowed).toBe(true);
   });
 });

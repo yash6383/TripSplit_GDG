@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { getSafeRedirectPath } from "@/lib/security/redirect";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -16,8 +17,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = getSafeRedirectPath(searchParams.get("next"), "/dashboard");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -43,7 +46,7 @@ export default function LoginPage() {
         return;
       }
       toast.success("Signed in!");
-      router.push("/dashboard");
+      router.push(nextPath);
       router.refresh();
     } finally {
       setLoading(false);
@@ -115,7 +118,11 @@ export default function LoginPage() {
 
           <div className="mt-4 flex flex-col gap-2 text-center">
             <Link
-              href="/signup"
+              href={
+                nextPath !== "/dashboard"
+                  ? `/signup?next=${encodeURIComponent(nextPath)}`
+                  : "/signup"
+              }
               className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
               Need an account? Sign up
@@ -130,5 +137,13 @@ export default function LoginPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+      <LoginContent />
+    </Suspense>
   );
 }

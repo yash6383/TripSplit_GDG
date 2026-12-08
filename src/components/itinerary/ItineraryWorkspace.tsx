@@ -5,6 +5,7 @@ import {
   ArrowDown,
   ArrowUp,
   Clock,
+  Compass,
   Copy,
   Edit3,
   Loader2,
@@ -15,6 +16,7 @@ import {
   Route,
   Trash2,
   Users,
+  Utensils,
 } from "lucide-react";
 import { toast } from "sonner";
 import type {
@@ -32,6 +34,7 @@ import {
   reorderStops,
   summarizeItinerary,
 } from "@/lib/itinerary/itinerary-logic";
+import { getStopSuggestions } from "@/lib/itinerary/stop-suggestions";
 import {
   formatDistance,
   formatDuration,
@@ -95,6 +98,9 @@ export function ItineraryWorkspace({
 
   // Saving & calculating state
   const [saving, setSaving] = useState(false);
+  const [expandedSuggestionId, setExpandedSuggestionId] = useState<string | null>(
+    null
+  );
   const [calculatingLegIds, setCalculatingLegIds] = useState<Set<string>>(
     new Set()
   );
@@ -829,6 +835,56 @@ export function ItineraryWorkspace({
                                     {stop.notes && <span>{stop.notes}</span>}
                                   </p>
                                 )}
+
+                                {/* Collapsible Places & Local Food Guide (Section 9 Step 8 Extra) */}
+                                <div
+                                  className="mt-2"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <button
+                                    type="button"
+                                    aria-expanded={expandedSuggestionId === stop.id}
+                                    onClick={() =>
+                                      setExpandedSuggestionId((prev) =>
+                                        prev === stop.id ? null : stop.id
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-md border border-teal-200 bg-teal-50/70 px-2 py-0.5 text-[11px] font-medium text-teal-800 transition hover:bg-teal-100"
+                                  >
+                                    <Compass className="h-3 w-3" aria-hidden="true" />
+                                    {expandedSuggestionId === stop.id
+                                      ? "Hide Places & Food"
+                                      : "Places & Local Food"}
+                                  </button>
+
+                                  {expandedSuggestionId === stop.id && (() => {
+                                    const guide = getStopSuggestions(
+                                      stop.name,
+                                      stop.address
+                                    );
+                                    return (
+                                      <div className="mt-2 space-y-1.5 rounded-lg border border-slate-200 bg-slate-50/90 p-2.5 text-xs text-slate-700">
+                                        <p className="flex flex-wrap items-center gap-1.5">
+                                          <strong className="inline-flex items-center gap-1 text-slate-900">
+                                            <MapPin className="h-3 w-3 text-teal-600" aria-hidden="true" />
+                                            Places:
+                                          </strong>
+                                          <span>{guide.placesToVisit.join(" · ")}</span>
+                                        </p>
+                                        <p className="flex flex-wrap items-center gap-1.5">
+                                          <strong className="inline-flex items-center gap-1 text-slate-900">
+                                            <Utensils className="h-3 w-3 text-amber-600" aria-hidden="true" />
+                                            Local Food:
+                                          </strong>
+                                          <span>{guide.localFood.join(" · ")}</span>
+                                        </p>
+                                        <p className="text-[11px] text-slate-500">
+                                          Tip: {guide.travelTip}
+                                        </p>
+                                      </div>
+                                    );
+                                  })()}
+                                </div>
                               </div>
                             </div>
 

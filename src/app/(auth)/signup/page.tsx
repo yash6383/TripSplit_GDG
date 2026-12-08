@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { getSafeRedirectPath } from "@/lib/security/redirect";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -16,8 +17,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export default function SignUpPage() {
+function SignUpContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = getSafeRedirectPath(searchParams.get("next"), "/dashboard");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,7 +43,7 @@ export default function SignUpPage() {
         password,
         options: {
           data: { full_name: fullName.trim() },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
         },
       });
       if (error) {
@@ -50,7 +53,7 @@ export default function SignUpPage() {
       toast.success("Account created!", {
         description: "Check your email if confirmation is enabled, or sign in.",
       });
-      router.push("/dashboard");
+      router.push(nextPath);
       router.refresh();
     } finally {
       setLoading(false);
@@ -140,7 +143,11 @@ export default function SignUpPage() {
 
           <div className="mt-4 flex flex-col gap-2 text-center">
             <Link
-              href="/login"
+              href={
+                nextPath !== "/dashboard"
+                  ? `/login?next=${encodeURIComponent(nextPath)}`
+                  : "/login"
+              }
               className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
               Already have an account? Sign in
@@ -155,5 +162,13 @@ export default function SignUpPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function SignUpPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+      <SignUpContent />
+    </Suspense>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Loader2, Lock, X } from "lucide-react";
 import { toast } from "sonner";
 import type {
@@ -111,6 +111,16 @@ export function ExpenseFormModal({
   });
 
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !submitting) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [submitting, onClose]);
 
   const expenseDateIso = useMemo(() => {
     const parsed = new Date(expenseDateLocal);

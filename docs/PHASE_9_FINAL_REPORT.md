@@ -70,7 +70,7 @@ Phase 9 audited every module across the TripSplit codebase (`src/`, `supabase/mi
 
 ---
 
-## 5. Recommended Next Actions for the User
+## 5. Production Status & Optional Next Steps
 
-1. Review the Phase 9 documentation & demo routes, fill in `[Team / Member Names]` in `README.md` if desired, and approve committing + pushing to `https://github.com/yash6383/TripSplit_GDG.git` (`main`).
-2. Deploy to **Vercel** (`vercel.com/new`), add `.env.local` keys (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_APP_URL`), register `<vercel-url>/auth/callback` in Supabase Auth Redirect URLs, and update the Live URL placeholders in `README.md` and `submission/PROJECT_SUBMISSION_DESCRIPTION.md`.
+- **Live Production Deployment:** Verified on [`https://trip-split-gdg.vercel.app`](https://trip-split-gdg.vercel.app) with Supabase Auth Redirect URLs saved and `NEXT_PUBLIC_APP_URL` configured.
+- **Optional:** Fill in team/contributor names in `README.md` and record your 2-minute demo walkthrough using `docs/DEMO_VIDEO_STORYBOARD.md` before submitting on Hack2Skill.

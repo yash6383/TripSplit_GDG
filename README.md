@@ -5,8 +5,8 @@
 TripSplit is a collaborative multi-stop group trip planner, shared expense ledger, and exact-settlement platform built for the **GDG IIT Patna × Hack2Skill** hackathon.
 
 - **GitHub Repository:** [https://github.com/yash6383/TripSplit_GDG](https://github.com/yash6383/TripSplit_GDG)
-- **Interactive No-Signup Demo Route:** `/trips/demo/itinerary` *(explorable across Itinerary, Expenses, Balances, and Settlement & Report tabs)*
-- **Live Production URL:** `[Pending Vercel Deployment — see Production Deployment section below]`
+- **Live Production URL:** [https://trip-split-gdg.vercel.app](https://trip-split-gdg.vercel.app)
+- **Interactive No-Signup Demo Route:** [https://trip-split-gdg.vercel.app/trips/demo/itinerary](https://trip-split-gdg.vercel.app/trips/demo/itinerary) *(explorable across Itinerary, Expenses, Balances, and Settlement & Report tabs)*
 
 ---
 
@@ -183,12 +183,16 @@ See [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) for a complete walkthro
 
 ## 11. Production Deployment
 
-TripSplit is configured for **Vercel** deployment backed by **Supabase**:
+TripSplit is **live on Vercel** and backed by **Supabase**:
 
+- **Production URL:** [https://trip-split-gdg.vercel.app](https://trip-split-gdg.vercel.app)
+- **Health Check:** [https://trip-split-gdg.vercel.app/api/health](https://trip-split-gdg.vercel.app/api/health) (`{"status":"ok","supabaseConfigured":true}`)
+- **Interactive Demo:** [https://trip-split-gdg.vercel.app/trips/demo/itinerary](https://trip-split-gdg.vercel.app/trips/demo/itinerary)
+
+To deploy your own instance:
 1. Import `yash6383/TripSplit_GDG` at [vercel.com/new](https://vercel.com/new).
-2. Configure the exact environment variables from `.env.example` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_APP_URL` set to your `https://*.vercel.app` URL).
-3. Add the deployed Vercel callback URL (`https://your-app.vercel.app/auth/callback`) to **Supabase → Authentication → URL Configuration → Redirect URLs**.
-4. Verify `/api/health` returns `{"status":"ok","supabaseConfigured":true}` and test `/trips/demo/itinerary`.
+2. Configure the exact environment variables from `.env.example` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_APP_URL`).
+3. Add `<your-vercel-url>/auth/callback` to **Supabase → Authentication → URL Configuration → Redirect URLs**.
 
 ---
 

@@ -98,5 +98,5 @@ Special focus checks verified through `financial-invariants.test.ts`, `expense-e
 
 ## 5. Final QA Sign-Off
 
-- **Code, Automated Tests, Financial Math & Local Production Build:** **APPROVED FOR SUBMISSION** (`54/54` tests, `0` lint issues, `0` TS errors, `18/18` built routes, responsive mobile verified).
-- **Pending External User Actions:** Commit & push Phase 9 artifacts/demo upgrades to `GitHub`, deploy to **Vercel** with production Supabase env vars, and update the deployed live link placeholder in `README.md`.
+- **Code, Automated Tests, Financial Math & Live Production Deployment:** **APPROVED FOR SUBMISSION** (`54/54` tests, `0` lint issues, `0` TS errors, `18/18` built routes, mobile responsive verified, and live HTTP `200` across `https://trip-split-gdg.vercel.app` `/api/health`, `/`, `/login`, `/dashboard`, `/trips/demo/*`, and `/api/geocode`).
+- **Remaining Optional Owner Actions:** Record an optional 2-minute demo video (`docs/DEMO_VIDEO_STORYBOARD.md`), add team/member names in `README.md` if desired, and submit on Hack2Skill.

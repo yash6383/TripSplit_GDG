@@ -22,25 +22,19 @@ This checklist separates items completed locally in the codebase from final depl
 
 ---
 
-## Pending External Owner Actions (Before Portal Submission)
+## Completed & Verified
 
-1. **Commit & Push Phase 9 Files to GitHub:**
-   ```powershell
-   git add .
-   git commit -m "Phase 9: interactive 4-tab demo, docs, diagrams, screenshots, and QA reports"
-   git push origin main
-   ```
-   *(Verify `.env.local` does not appear in `git status` before pushing.)*
+1. **GitHub Repository (`https://github.com/yash6383/TripSplit_GDG`):** Pushed cleanly to `main` (`.env.local` excluded).
+2. **Vercel Live Deployment (`https://trip-split-gdg.vercel.app`):** Deployed and verified HTTP `200` on `/api/health` (`"supabaseConfigured": true`), `/`, `/login`, `/dashboard`, `/trips/demo/*`, and `/api/geocode`.
+3. **Supabase Auth URL Configuration:** Site URL and `/auth/callback` Redirect URLs configured for `https://trip-split-gdg.vercel.app`.
+4. **Documentation & Submission Copy:** Updated `README.md` and `submission/PROJECT_SUBMISSION_DESCRIPTION.md` with the live production & demo links.
 
-2. **Deploy Live Application to Vercel (`vercel.com/new`):**
-   - Import `yash6383/TripSplit_GDG`.
-   - Set environment variables from `.env.example` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_APP_URL`).
-   - Add `<your-vercel-url>/auth/callback` to **Supabase → Authentication → URL Configuration → Redirect URLs**.
-   - Test `<your-vercel-url>/api/health` and `<your-vercel-url>/trips/demo/itinerary`.
+---
 
-3. **Record 2-Minute Demo Video (Optional / Recommended by PDF):**
-   - Follow [`docs/DEMO_VIDEO_STORYBOARD.md`](DEMO_VIDEO_STORYBOARD.md) and upload to YouTube/Loom/Google Drive (unlisted/public).
+## Remaining Optional Actions (Before Clicking Submit on Portal)
 
-4. **Update Placeholders & Submit on Hack2Skill:**
-   - Replace placeholders in `README.md` and `submission/PROJECT_SUBMISSION_DESCRIPTION.md` with your live Vercel URL, team member names, and video link.
+1. **Record 2-Minute Demo Video (Optional / Recommended by PDF):**
+   - Follow [`docs/DEMO_VIDEO_STORYBOARD.md`](DEMO_VIDEO_STORYBOARD.md) and upload to YouTube/Loom/Google Drive (unlisted/public), then paste the link into `submission/PROJECT_SUBMISSION_DESCRIPTION.md`.
+2. **Fill in Team Member Details:**
+   - Replace `[Add Team Name and Member Names/Roles prior to Devfolio/Hack2Skill submission]` in `README.md` if desired.
    - *(Note: User explicitly confirmed **no `.pptx` slide deck is required** for this submission.)*

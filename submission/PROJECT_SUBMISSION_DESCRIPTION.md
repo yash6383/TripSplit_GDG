@@ -15,6 +15,6 @@ Group trips constantly evolve: friends insert new stops mid-journey, mix road dr
 
 ## Links
 - **GitHub Repository:** `https://github.com/yash6383/TripSplit_GDG`
-- **Live Demo URL:** `[Insert Vercel Deployment URL after deploying]`
-- **Instant Evaluator Demo Route:** `<DEPLOYED_URL>/trips/demo/itinerary` *(explorable across Itinerary, Expenses, Balances, and Settlement & Report with no login required)*
+- **Live Demo URL:** `https://trip-split-gdg.vercel.app`
+- **Instant Evaluator Demo Route:** `https://trip-split-gdg.vercel.app/trips/demo/itinerary` *(explorable across Itinerary, Expenses, Balances, and Settlement & Report with no login required)*
 - **Demo Video Link:** `[Insert 2-minute YouTube/Loom/Drive link after recording]`

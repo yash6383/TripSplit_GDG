@@ -501,7 +501,7 @@ export function ItineraryWorkspace({
       </div>
 
       {/* Main Split Workspace */}
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 p-4 sm:p-6 lg:grid-cols-12">
+      <main className="mx-auto grid w-full max-w-7xl flex-1 gap-6 p-4 sm:p-6 lg:grid-cols-12">
         {/* LEFT PANEL: Itinerary & Controls */}
         <section
           aria-label="Itinerary Planner"
@@ -1024,7 +1024,7 @@ export function ItineraryWorkspace({
             />
           </div>
         </section>
-      </div>
+      </main>
     </div>
   );
 }

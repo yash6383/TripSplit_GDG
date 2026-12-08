@@ -61,7 +61,7 @@ function SignUpContent() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-12">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-12">
       <div className="mb-6">
         <BrandLogo />
       </div>
@@ -70,8 +70,10 @@ function SignUpContent() {
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-sky-50 text-sky-600">
             <UserPlus className="h-5 w-5" aria-hidden="true" />
           </div>
-          <CardTitle className="text-xl text-slate-900">
-            Create your TripSplit account
+          <CardTitle>
+            <h1 className="text-xl font-semibold text-slate-900">
+              Create your TripSplit account
+            </h1>
           </CardTitle>
           <CardDescription>
             Start planning multi-stop group trips together.
@@ -161,7 +163,7 @@ function SignUpContent() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </main>
   );
 }
 

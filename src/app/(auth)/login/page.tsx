@@ -54,7 +54,7 @@ function LoginContent() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-12">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-12">
       <div className="mb-6">
         <BrandLogo />
       </div>
@@ -63,8 +63,10 @@ function LoginContent() {
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-teal-50 text-teal-600">
             <Lock className="h-5 w-5" aria-hidden="true" />
           </div>
-          <CardTitle className="text-xl text-slate-900">
-            Sign in to TripSplit
+          <CardTitle>
+            <h1 className="text-xl font-semibold text-slate-900">
+              Sign in to TripSplit
+            </h1>
           </CardTitle>
           <CardDescription>
             Collaborate on multi-stop trips with your group.
@@ -136,7 +138,7 @@ function LoginContent() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </main>
   );
 }
 

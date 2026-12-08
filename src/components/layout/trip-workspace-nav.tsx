@@ -60,21 +60,18 @@ export function TripWorkspaceNav({
       label: "Expenses",
       href: `/trips/${tripId}/expenses`,
       icon: Receipt,
-      disabled: isDemoMode,
     },
     {
       id: "balances",
       label: "Balances",
       href: `/trips/${tripId}/balances`,
       icon: Scale,
-      disabled: isDemoMode,
     },
     {
       id: "settlement",
       label: "Settlement & Report",
       href: `/trips/${tripId}/settlement`,
       icon: Calculator,
-      disabled: isDemoMode,
     },
   ];
 

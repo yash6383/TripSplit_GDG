@@ -6,6 +6,11 @@ import Link from "next/link";
 import type { ExpenseWithSplits, Trip, TripMember } from "@/types";
 import { fetchTripWorkspace } from "@/lib/itinerary/trip-service";
 import {
+  DEMO_EXPENSES,
+  DEMO_MEMBERS,
+  DEMO_TRIP,
+} from "@/lib/mock/demo-itinerary";
+import {
   fetchTripExpenses,
   getCurrentAuthUserId,
 } from "@/lib/expenses/expense-service";
@@ -17,16 +22,21 @@ import { buttonVariants } from "@/components/ui/button";
 function TripExpensesContent() {
   const params = useParams<{ tripId: string }>();
   const tripId = params?.tripId ?? "";
+  const isDemo = tripId === "demo";
 
-  const [trip, setTrip] = useState<Trip | null>(null);
-  const [members, setMembers] = useState<TripMember[]>([]);
-  const [expenses, setExpenses] = useState<ExpenseWithSplits[]>([]);
+  const [trip, setTrip] = useState<Trip | null>(isDemo ? DEMO_TRIP : null);
+  const [members, setMembers] = useState<TripMember[]>(
+    isDemo ? DEMO_MEMBERS : []
+  );
+  const [expenses, setExpenses] = useState<ExpenseWithSplits[]>(
+    isDemo ? DEMO_EXPENSES : []
+  );
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!isDemo);
   const [error, setError] = useState<string | null>(null);
 
   const loadAll = useCallback(async () => {
-    if (!tripId) return;
+    if (!tripId || isDemo) return;
     const [workspace, expenseList, uid] = await Promise.all([
       fetchTripWorkspace(tripId),
       fetchTripExpenses(tripId),
@@ -37,10 +47,10 @@ function TripExpensesContent() {
     setExpenses(expenseList);
     setCurrentUserId(uid);
     setError(null);
-  }, [tripId]);
+  }, [tripId, isDemo]);
 
   useEffect(() => {
-    if (!tripId) return;
+    if (!tripId || isDemo) return;
     let active = true;
     Promise.all([
       fetchTripWorkspace(tripId),
@@ -70,7 +80,7 @@ function TripExpensesContent() {
     return () => {
       active = false;
     };
-  }, [tripId]);
+  }, [tripId, isDemo]);
 
   if (loading) {
     return (
@@ -110,6 +120,7 @@ function TripExpensesContent() {
       members={members}
       expenses={expenses}
       currentUserId={currentUserId}
+      isDemoMode={isDemo}
       onReload={loadAll}
     />
   );

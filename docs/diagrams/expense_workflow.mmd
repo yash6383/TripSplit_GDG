@@ -1,0 +1,17 @@
+flowchart TD
+    A["1. Open Expense Modal (Title, Amount, Category, Date, Type)"] --> B["2. Parse Amount to Integer Paise (parseMinorUnits)"]
+    B --> C["3. Select Payer Member"]
+    C --> D["4. Evaluate Eligible Members over [joinedAt, leftAt)"]
+    D --> E{"Late Joiner or Early Leaver Manually Selected?"}
+    E -- "Yes (Regular Expense)" --> F{"Caller is Trip Admin?"}
+    F -- "No" --> ERR1["Reject Historical Override (Admin Required)"]
+    F -- "Yes" --> G["Mark is_explicit_override = true"]
+    E -- "No / Fixed Booking" --> H["Proceed with Participant Set"]
+    G --> H
+    H --> I{"Split Type?"}
+    I -- "Equal" --> J["calculateEqualSplits: quotient + deterministic +1 paise remainders"]
+    I -- "Exact" --> K["Verify sum(share_minor) === amount_minor"]
+    J --> L["RPC create_expense_with_splits / update_expense_with_splits (Optimistic version check)"]
+    K --> L
+    L --> M["Postgres Transaction Commits Expenses + Splits"]
+    M --> N["Supabase Realtime Broadcast -> Recompute Live Balances & Settlement Preview"]

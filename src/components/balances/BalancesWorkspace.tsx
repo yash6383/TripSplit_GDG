@@ -34,6 +34,7 @@ interface BalancesWorkspaceProps {
   members: TripMember[];
   expenses: ExpenseWithSplits[];
   lastUpdatedIso: string;
+  isDemoMode?: boolean;
   onReload: () => Promise<void>;
 }
 
@@ -50,6 +51,7 @@ export function BalancesWorkspace({
   members,
   expenses,
   lastUpdatedIso,
+  isDemoMode = false,
   onReload,
 }: BalancesWorkspaceProps) {
   const [asOfDateLocal, setAsOfDateLocal] = useState("");
@@ -64,7 +66,7 @@ export function BalancesWorkspace({
 
   const { connectionStatus } = useTripRealtime(
     trip.id,
-    true,
+    !isDemoMode,
     handleRemoteChange
   );
 
@@ -254,16 +256,19 @@ export function BalancesWorkspace({
         }`}
         tripStatus={trip.status}
         activeTab="balances"
+        isDemoMode={isDemoMode}
         connectionStatus={connectionStatus}
         actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void onReload()}
-            aria-label="Refresh balances"
-          >
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
+          !isDemoMode ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void onReload()}
+              aria-label="Refresh balances"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+          ) : undefined
         }
       />
 

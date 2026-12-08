@@ -48,6 +48,7 @@ interface SettlementWorkspaceProps {
   expenses: ExpenseWithSplits[];
   persistedPlan: PersistedSettlementPlan | null;
   currentUserId: string | null;
+  isDemoMode?: boolean;
   onReload: () => Promise<void>;
 }
 
@@ -57,6 +58,7 @@ export function SettlementWorkspace({
   expenses,
   persistedPlan,
   currentUserId,
+  isDemoMode = false,
   onReload,
 }: SettlementWorkspaceProps) {
   const [confirmCloseOpen, setConfirmCloseOpen] = useState(false);
@@ -71,15 +73,18 @@ export function SettlementWorkspace({
 
   const { connectionStatus } = useTripRealtime(
     trip.id,
-    true,
+    !isDemoMode,
     handleRemoteChange
   );
 
   const currentMember = useMemo(
-    () => members.find((m) => m.userId === currentUserId) ?? null,
-    [members, currentUserId]
+    () =>
+      currentUserId && !isDemoMode
+        ? members.find((m) => m.userId === currentUserId) ?? null
+        : null,
+    [members, currentUserId, isDemoMode]
   );
-  const isAdmin = currentMember?.role === "admin";
+  const isAdmin = !isDemoMode && currentMember?.role === "admin";
   const isClosed = trip.status === "closed";
 
   const memberNameMap = useMemo(
@@ -226,6 +231,7 @@ export function SettlementWorkspace({
         subtitle={`${trip.origin} → ${trip.destination} · ${trip.startDate} to ${trip.endDate}`}
         tripStatus={trip.status}
         activeTab="settlement"
+        isDemoMode={isDemoMode}
         connectionStatus={connectionStatus}
         actions={
           <>
@@ -237,15 +243,17 @@ export function SettlementWorkspace({
               <Printer className="mr-1.5 h-3.5 w-3.5" />
               PDF
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void onReload()}
-              aria-label="Refresh settlement"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-            </Button>
-            {isAdmin && !isClosed && (
+            {!isDemoMode && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void onReload()}
+                aria-label="Refresh settlement"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+              </Button>
+            )}
+            {isAdmin && !isClosed && !isDemoMode && (
               <Button
                 size="sm"
                 className="bg-slate-900 text-white hover:bg-slate-800"

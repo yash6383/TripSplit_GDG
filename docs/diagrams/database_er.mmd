@@ -1,0 +1,139 @@
+erDiagram
+    TRIPS {
+        uuid id PK
+        text name
+        text origin
+        text destination
+        date start_date
+        date end_date
+        text currency
+        text join_code UK
+        uuid created_by
+        text status
+        int version
+        timestamptz closed_at
+        uuid closed_by
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    TRIP_MEMBERS {
+        uuid id PK
+        uuid trip_id FK
+        uuid user_id
+        text display_name
+        text email
+        text role
+        timestamptz joined_at
+        timestamptz left_at
+        text status
+    }
+
+    STOPS {
+        uuid id PK
+        uuid trip_id FK
+        text name
+        text address
+        double precision latitude
+        double precision longitude
+        int stop_order
+        timestamptz arrival_at
+        timestamptz departure_at
+        int duration_minutes
+        text notes
+        uuid created_by
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    ROUTE_LEGS {
+        uuid id PK
+        uuid trip_id FK
+        uuid from_stop_id FK
+        uuid to_stop_id FK
+        text transport_mode
+        double precision distance_meters
+        double precision duration_seconds
+        jsonb geometry
+        text routing_provider
+        text route_status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    EXPENSES {
+        uuid id PK
+        uuid trip_id FK
+        text title
+        text description
+        bigint amount_minor
+        text category
+        timestamptz expense_date
+        uuid paid_by_member_id FK
+        text split_type
+        text expense_type
+        uuid created_by
+        int version
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    EXPENSE_SPLITS {
+        uuid id PK
+        uuid expense_id FK
+        uuid member_id FK
+        bigint share_minor
+        boolean is_explicit_override
+        timestamptz created_at
+    }
+
+    SETTLEMENT_PLANS {
+        uuid id PK
+        uuid trip_id FK
+        text algorithm_name
+        text algorithm_version
+        boolean is_optimal
+        int transaction_count
+        bigint total_amount_minor
+        text status
+        timestamptz generated_at
+        uuid generated_by
+    }
+
+    SETTLEMENT_TRANSACTIONS {
+        uuid id PK
+        uuid settlement_plan_id FK
+        uuid trip_id FK
+        uuid payer_member_id FK
+        uuid receiver_member_id FK
+        bigint amount_minor
+        text status
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz confirmed_at
+    }
+
+    SETTLEMENT_EVENTS {
+        uuid id PK
+        uuid transaction_id FK
+        uuid actor_user_id
+        text previous_status
+        text new_status
+        text note
+        timestamptz created_at
+    }
+
+    TRIPS ||--o{ TRIP_MEMBERS : "has members"
+    TRIPS ||--o{ STOPS : "contains ordered"
+    TRIPS ||--o{ ROUTE_LEGS : "connects stops via"
+    STOPS ||--o{ ROUTE_LEGS : "starts at from_stop_id"
+    STOPS ||--o{ ROUTE_LEGS : "ends at to_stop_id"
+    TRIPS ||--o{ EXPENSES : "tracks"
+    TRIP_MEMBERS ||--o{ EXPENSES : "pays via paid_by_member_id"
+    EXPENSES ||--o{ EXPENSE_SPLITS : "allocates into"
+    TRIP_MEMBERS ||--o{ EXPENSE_SPLITS : "owes share"
+    TRIPS ||--o{ SETTLEMENT_PLANS : "generates on close"
+    SETTLEMENT_PLANS ||--o{ SETTLEMENT_TRANSACTIONS : "contains"
+    TRIP_MEMBERS ||--o{ SETTLEMENT_TRANSACTIONS : "pays as payer_member_id"
+    TRIP_MEMBERS ||--o{ SETTLEMENT_TRANSACTIONS : "receives as receiver_member_id"
+    SETTLEMENT_TRANSACTIONS ||--o{ SETTLEMENT_EVENTS : "audits status changes"

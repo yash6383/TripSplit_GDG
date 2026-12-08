@@ -1,0 +1,14 @@
+flowchart TD
+    A["1. Member Financial Positions (Paid - Consumed = Net Minor)"] --> B["2. Filter Non-Zero Accounts (Sorted by memberId)"]
+    B --> C["3. Verify Conservation Invariant: sum(netBalanceMinor) === 0"]
+    C -- "Violation" --> ERR["Abort Settlement Generation"]
+    C -- "Zero Sum Confirmed" --> D{"Non-Zero Accounts Count n"}
+    D -- "n === 0" --> NONE["Return Empty Plan (isOptimal: true)"]
+    D -- "1 <= n <= 14" --> DP["Run Exact Bitmask DP: Maximize Disjoint Zero-Sum Subsets (k)"]
+    DP --> DP2["Within Each Zero-Sum Subset, Match Debtors to Creditors"]
+    DP2 --> DP3["Output exact_bitmask_dp (Minimum n - k Transfers, isOptimal: true)"]
+    D -- "n > 14" --> GR["Run Deterministic Greedy Matching (Largest Debtor <-> Largest Creditor)"]
+    GR --> GR2["Output greedy_fallback (isOptimal: false)"]
+    DP3 --> CLOSE["Admin Closes Trip -> close_trip_and_save_settlement RPC"]
+    GR2 --> CLOSE
+    CLOSE --> TRACK["Persist settlement_plans + settlement_transactions & Track pending -> paid_marked -> confirmed"]

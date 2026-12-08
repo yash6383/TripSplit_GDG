@@ -1,0 +1,39 @@
+flowchart LR
+    U["Collaborator Browser (React 19 + Next.js App Router)"]
+
+    subgraph HOST["Next.js 16.5.1 Application Layer (Vercel Ready)"]
+        PROXY["src/proxy.ts (Supabase SSR Cookie Refresh)"]
+        UI["Workspaces: Itinerary, Expenses, Balances, Settlement"]
+        DEMO["No-Signup Demo Route (/trips/demo/* -> in-memory data)"]
+        MAP["TripMapClient.tsx (Pure Leaflet Map)"]
+        CHARTS["BalanceCharts & SettlementCharts (Recharts)"]
+        API_GEO["GET /api/geocode"]
+        API_ROUTE["POST /api/route"]
+        API_HEALTH["GET /api/health"]
+    end
+
+    subgraph SUPA["Supabase Backend Infrastructure"]
+        AUTH["Supabase Auth (Email/Password & PKCE Callback)"]
+        DB["PostgreSQL + RLS Policies (is_trip_member / is_trip_admin)"]
+        RPCS["Atomic RPCs: join_trip_by_code, save_trip_itinerary, create_expense_with_splits, close_trip_and_save_settlement"]
+        RT["Supabase Realtime (postgres_changes on 8 tables)"]
+    end
+
+    subgraph EXT["External Map & Tile Services"]
+        NOM["OpenStreetMap Nominatim (Geocoding)"]
+        OSRM["OSRM Public Router (Car, Bike, Walking)"]
+        OSM["OpenStreetMap Tile Server"]
+    end
+
+    U --> PROXY
+    PROXY --> UI
+    U --> DEMO
+    UI --> MAP
+    UI --> CHARTS
+    MAP --> OSM
+    UI --> API_GEO --> NOM
+    UI --> API_ROUTE --> OSRM
+    UI --> API_HEALTH
+    UI <--> AUTH
+    UI <--> RPCS --> DB
+    DB --> RT --> UI

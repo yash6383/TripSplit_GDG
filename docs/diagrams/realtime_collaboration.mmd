@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant U1 as Collaborator A (Browser)
+    participant API as Supabase RPC Layer
+    participant DB as PostgreSQL (RLS + Version Lock)
+    participant RT as Supabase Realtime Publication
+    participant U2 as Collaborator B (Browser)
+
+    U1->>API: save_trip_itinerary / create_expense_with_splits (expected_version = v)
+    API->>DB: Verify is_trip_member() & WHERE version = v
+    alt Version Mismatch (Concurrent Edit)
+        DB-->>API: Conflict / 0 rows updated
+        API-->>U1: Version Conflict Error (Prompt reload)
+    else Version Matches
+        DB->>DB: Atomic Commit + version = v + 1
+        DB-->>API: Success
+        DB-->>RT: Broadcast postgres_changes (stops, route_legs, expenses, expense_splits, members, settlement)
+        RT-->>U1: Trigger 250ms Debounced Sync (useTripRealtime)
+        RT-->>U2: Trigger 250ms Debounced Sync (useTripRealtime)
+        U2->>DB: Re-fetch Trip State & Recompute Balances
+    end

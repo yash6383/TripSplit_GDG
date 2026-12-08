@@ -39,6 +39,7 @@ interface ExpenseWorkspaceProps {
   members: TripMember[];
   expenses: ExpenseWithSplits[];
   currentUserId: string | null;
+  isDemoMode?: boolean;
   onReload: () => Promise<void>;
 }
 
@@ -49,6 +50,7 @@ export function ExpenseWorkspace({
   members,
   expenses,
   currentUserId,
+  isDemoMode = false,
   onReload,
 }: ExpenseWorkspaceProps) {
   const [searchQuery, setSearchQuery] = useState("");
@@ -71,16 +73,19 @@ export function ExpenseWorkspace({
 
   const { connectionStatus } = useTripRealtime(
     trip.id,
-    true,
+    !isDemoMode,
     handleRemoteChange
   );
 
   const currentMember = useMemo(
-    () => members.find((m) => m.userId === currentUserId) ?? null,
-    [members, currentUserId]
+    () =>
+      currentUserId && !isDemoMode
+        ? members.find((m) => m.userId === currentUserId) ?? null
+        : null,
+    [members, currentUserId, isDemoMode]
   );
 
-  const isAdmin = currentMember?.role === "admin";
+  const isAdmin = !isDemoMode && currentMember?.role === "admin";
   const isTripActive = trip.status === "active";
 
   const memberMap = useMemo(
@@ -200,18 +205,21 @@ export function ExpenseWorkspace({
         subtitle={`Total Recorded: ${formatCurrency(summary.totalMinor, trip.currency)}`}
         tripStatus={trip.status}
         activeTab="expenses"
+        isDemoMode={isDemoMode}
         connectionStatus={connectionStatus}
         actions={
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void onReload()}
-              aria-label="Refresh expenses"
-            >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            </Button>
-            {isTripActive && (
+            {!isDemoMode && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void onReload()}
+                aria-label="Refresh expenses"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              </Button>
+            )}
+            {isTripActive && !isDemoMode && (
               <Button
                 size="sm"
                 className="bg-teal-600 text-white hover:bg-teal-700"
@@ -486,6 +494,7 @@ export function ExpenseWorkspace({
                   const payerName =
                     memberMap.get(exp.paidByMemberId)?.displayName ?? "Unknown";
                   const canModify =
+                    !isDemoMode &&
                     isTripActive &&
                     (isAdmin ||
                       (currentUserId !== null &&

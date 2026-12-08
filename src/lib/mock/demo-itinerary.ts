@@ -1,8 +1,15 @@
-import type { RouteLeg, Trip, TripMember, TripStop } from "@/types";
+import type {
+  ExpenseWithSplits,
+  RouteLeg,
+  Trip,
+  TripMember,
+  TripStop,
+} from "@/types";
+import { calculateEqualSplits } from "@/lib/expenses/split-calculator";
 
 export const DEMO_TRIP: Trip = {
   id: "demo",
-  name: "Golden Triangle to West Coast",
+  name: "Rajasthan Heritage Demo",
   origin: "Delhi",
   destination: "Mumbai",
   startDate: "2026-12-10",
@@ -41,6 +48,86 @@ export const DEMO_MEMBERS: TripMember[] = [
     role: "member",
     joinedAt: "2026-12-10T09:00:00Z",
     status: "active",
+  },
+  {
+    id: "m-4",
+    tripId: "demo",
+    userId: null,
+    displayName: "Neha",
+    role: "member",
+    joinedAt: "2026-12-13T08:00:00Z", // Day 4 late joiner
+    status: "active",
+  },
+];
+
+const hotelSplits = calculateEqualSplits(900000, ["m-1", "m-2", "m-3"]);
+const dinnerSplits = calculateEqualSplits(240000, ["m-1", "m-2", "m-3"]);
+const scooterSplits = calculateEqualSplits(120000, [
+  "m-1",
+  "m-2",
+  "m-3",
+  "m-4",
+]);
+
+export const DEMO_EXPENSES: ExpenseWithSplits[] = [
+  {
+    id: "demo-exp-1",
+    tripId: "demo",
+    title: "Jaipur Hotel Booking (Fixed)",
+    description: "Pre-booked for Aman, Riya & Karan before Neha joined on Day 4",
+    amountMinor: 900000,
+    category: "stay",
+    expenseDate: "2026-12-10T14:00:00Z",
+    paidByMemberId: "m-1",
+    splitType: "equal",
+    expenseType: "fixed",
+    isFixedCost: true,
+    version: 1,
+    splits: hotelSplits.allocations.map((a, i) => ({
+      id: `demo-s1-${i}`,
+      expenseId: "demo-exp-1",
+      memberId: a.memberId,
+      shareMinor: a.shareMinor,
+    })),
+  },
+  {
+    id: "demo-exp-2",
+    tripId: "demo",
+    title: "Jaipur Heritage Dinner (Day 2)",
+    amountMinor: 240000,
+    category: "food",
+    expenseDate: "2026-12-11T20:00:00Z",
+    paidByMemberId: "m-2",
+    splitType: "equal",
+    expenseType: "regular",
+    isFixedCost: false,
+    version: 1,
+    splits: dinnerSplits.allocations.map((a, i) => ({
+      id: `demo-s2-${i}`,
+      expenseId: "demo-exp-2",
+      memberId: a.memberId,
+      shareMinor: a.shareMinor,
+    })),
+  },
+  {
+    id: "demo-exp-3",
+    tripId: "demo",
+    title: "Udaipur Scooter Rental (Day 4)",
+    description: "Split among all 4 after Neha joined",
+    amountMinor: 120000,
+    category: "transport",
+    expenseDate: "2026-12-13T11:00:00Z",
+    paidByMemberId: "m-3",
+    splitType: "equal",
+    expenseType: "regular",
+    isFixedCost: false,
+    version: 1,
+    splits: scooterSplits.allocations.map((a, i) => ({
+      id: `demo-s3-${i}`,
+      expenseId: "demo-exp-3",
+      memberId: a.memberId,
+      shareMinor: a.shareMinor,
+    })),
   },
 ];
 

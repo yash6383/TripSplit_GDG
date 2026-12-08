@@ -5,6 +5,11 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import type { ExpenseWithSplits, Trip, TripMember } from "@/types";
 import { fetchLiveBalanceWorkspace } from "@/lib/balances/balance-service";
+import {
+  DEMO_EXPENSES,
+  DEMO_MEMBERS,
+  DEMO_TRIP,
+} from "@/lib/mock/demo-itinerary";
 import { BalancesWorkspace } from "@/components/balances/BalancesWorkspace";
 import { DashboardSkeleton } from "@/components/common/loading-skeleton";
 import { ErrorDisplay } from "@/components/common/error-display";
@@ -13,26 +18,33 @@ import { buttonVariants } from "@/components/ui/button";
 function TripBalancesContent() {
   const params = useParams<{ tripId: string }>();
   const tripId = params?.tripId ?? "";
+  const isDemo = tripId === "demo";
 
-  const [trip, setTrip] = useState<Trip | null>(null);
-  const [members, setMembers] = useState<TripMember[]>([]);
-  const [expenses, setExpenses] = useState<ExpenseWithSplits[]>([]);
-  const [lastUpdatedIso, setLastUpdatedIso] = useState<string>("");
-  const [loading, setLoading] = useState(true);
+  const [trip, setTrip] = useState<Trip | null>(isDemo ? DEMO_TRIP : null);
+  const [members, setMembers] = useState<TripMember[]>(
+    isDemo ? DEMO_MEMBERS : []
+  );
+  const [expenses, setExpenses] = useState<ExpenseWithSplits[]>(
+    isDemo ? DEMO_EXPENSES : []
+  );
+  const [lastUpdatedIso, setLastUpdatedIso] = useState<string>(
+    isDemo ? "2026-12-13T12:00:00Z" : ""
+  );
+  const [loading, setLoading] = useState(!isDemo);
   const [error, setError] = useState<string | null>(null);
 
   const loadBalances = useCallback(async () => {
-    if (!tripId) return;
+    if (!tripId || isDemo) return;
     const data = await fetchLiveBalanceWorkspace(tripId);
     setTrip(data.trip);
     setMembers(data.members);
     setExpenses(data.expenses);
     setLastUpdatedIso(data.lastUpdatedIso);
     setError(null);
-  }, [tripId]);
+  }, [tripId, isDemo]);
 
   useEffect(() => {
-    if (!tripId) return;
+    if (!tripId || isDemo) return;
     let active = true;
     fetchLiveBalanceWorkspace(tripId)
       .then((data) => {
@@ -58,7 +70,7 @@ function TripBalancesContent() {
     return () => {
       active = false;
     };
-  }, [tripId]);
+  }, [tripId, isDemo]);
 
   if (loading) {
     return (
@@ -98,6 +110,7 @@ function TripBalancesContent() {
       members={members}
       expenses={expenses}
       lastUpdatedIso={lastUpdatedIso}
+      isDemoMode={isDemo}
       onReload={loadBalances}
     />
   );

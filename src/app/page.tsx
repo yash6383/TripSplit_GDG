@@ -61,7 +61,7 @@ export default function HomePage() {
     <div className="flex min-h-screen flex-col bg-white text-slate-900">
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         {/* Hero Section */}
         <section className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-b from-teal-50/50 via-white to-white">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
@@ -81,19 +81,28 @@ export default function HomePage() {
 
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
-                  href="/dashboard"
+                  href="/trips/demo/itinerary"
                   className={cn(
                     buttonVariants({ size: "lg" }),
                     "w-full bg-teal-600 text-white hover:bg-teal-700 sm:w-auto"
                   )}
                 >
-                  Start Planning
+                  Try Live Demo
                   <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/dashboard"
+                  className={cn(
+                    buttonVariants({ size: "lg", variant: "outline" }),
+                    "w-full sm:w-auto"
+                  )}
+                >
+                  Open Dashboard
                 </Link>
                 <Link
                   href="/#features"
                   className={cn(
-                    buttonVariants({ size: "lg", variant: "outline" }),
+                    buttonVariants({ size: "lg", variant: "ghost" }),
                     "w-full sm:w-auto"
                   )}
                 >

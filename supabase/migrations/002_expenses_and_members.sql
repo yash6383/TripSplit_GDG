@@ -158,23 +158,6 @@ BEGIN
 
   IF NOT EXISTS (
     SELECT 1 FROM public.trip_members
-    WHERE id = p_paid_by_member_id AND trip_id = v_trip_id
-  ) THEN
-    RAISE EXCEPTION 'Payer is not a valid member of this trip';
-  END IF;
-
-  IF EXISTS (
-    SELECT 1 FROM jsonb_array_elements(p_splits) AS item
-    WHERE NOT EXISTS (
-      SELECT 1 FROM public.trip_members tm
-      WHERE tm.id = (item->>'member_id')::UUID AND tm.trip_id = v_trip_id
-    )
-  ) THEN
-    RAISE EXCEPTION 'All split participants must belong to this trip';
-  END IF;
-
-  IF NOT EXISTS (
-    SELECT 1 FROM public.trip_members
     WHERE id = p_paid_by_member_id AND trip_id = p_trip_id
   ) THEN
     RAISE EXCEPTION 'Payer is not a valid member of this trip';
